@@ -1,0 +1,32 @@
+name: Update images
+
+on:
+  schedule:
+    - cron: '0 6,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install requests
+
+      - run: python refresh_images.py
+
+      - name: Commit new images
+        run: |
+          git config user.name "image-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add .
+          git commit -m "Обновление картинок $(date -u +%Y-%m-%d)" || echo "нет изменений"
+          git push
+          
